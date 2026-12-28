@@ -284,7 +284,12 @@ function showSignIn(note){
     <p class="note">Use the same email address as on your confirmation form. Not on the list yet? Fill in the <a href="https://docs.google.com/forms/d/e/1FAIpQLSdofW3Mdm_6ZvNskOB6HyVeFeUM1fzqezCYcivhBqa_pQAU9A/viewform" target="_blank" rel="noopener">owners' form</a> and an admin will add you.</p>
     <p class="msg" id="g-msg"></p>`);
   const here = location.origin + location.pathname;
-  document.getElementById("g-google").onclick = async () => {
+  const gBtn = document.getElementById("g-google"); gBtn.hidden = true;
+  fetch(SB_URL + "/auth/v1/settings", {headers:{apikey:SB_KEY}}).then(r=>r.json()).then(st=>{
+    if (st && st.external && st.external.google) gBtn.hidden = false;
+    else { const o=document.querySelector(".gate .or"); if (o) o.textContent = "Get a sign-in link by email"; }
+  }).catch(()=>{});
+  gBtn.onclick = async () => {
     const {error} = await sb.auth.signInWithOAuth({provider:"google", options:{redirectTo:here}});
     if (error) document.getElementById("g-msg").textContent = "Google sign-in isn't switched on yet. Use the email link instead, or ask an admin.";
   };
