@@ -1,0 +1,685 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Bungalow Owners Tracker</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a working site register — sticky tabs, summary strip, then issue rows that open into detail. Blueprint ink accent, matching the Legal Register. */
+:root{
+  --paper:#f5f6f8; --sheet:#ffffff; --ink:#1b2230; --muted:#5d6678; --rule:#dde1e8; --tint:#eef1f7;
+  --blue:#2446a6; --blue-soft:#e3e9f8;
+  --ok:#1f7a4d; --ok-bg:#dff2e8; --warn:#9a6300; --warn-bg:#fbefd5; --bad:#b3261e; --bad-bg:#fbe3e1;
+  --f-display:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#12151c; --sheet:#1a1f29; --ink:#e6e9ef; --muted:#9aa3b5; --rule:#2c3340; --tint:#202634;
+  --blue:#8fa8f0; --blue-soft:#243154;
+  --ok:#6fd3a0; --ok-bg:#173527; --warn:#f0c064; --warn-bg:#3a2d12; --bad:#f28b82; --bad-bg:#3d1c1a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#12151c; --sheet:#1a1f29; --ink:#e6e9ef; --muted:#9aa3b5; --rule:#2c3340; --tint:#202634;
+  --blue:#8fa8f0; --blue-soft:#243154;
+  --ok:#6fd3a0; --ok-bg:#173527; --warn:#f0c064; --warn-bg:#3a2d12; --bad:#f28b82; --bad-bg:#3d1c1a; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:14px/1.55 var(--f-body);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:16px;padding-block:20px 56px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+h1{font:700 clamp(26px,4vw,36px)/1.05 var(--f-display);margin:0;letter-spacing:.01em;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;max-width:68ch}
+.stamp{font:500 12px var(--f-mono);color:var(--muted);text-align:right}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);display:flex;gap:4px;overflow-x:auto;padding-block:10px;border-bottom:1px solid var(--rule);margin-bottom:20px}
+nav.tabs button{font:600 15px var(--f-display);letter-spacing:.03em;text-transform:uppercase;border:1px solid transparent;background:none;color:var(--muted);padding:6px 12px;border-radius:4px;cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--blue);border-color:var(--blue);background:var(--blue-soft)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+h2{font:700 22px/1.2 var(--f-display);margin:0;letter-spacing:.01em;text-wrap:balance}
+h3{font:600 17px/1.25 var(--f-display);margin:0;letter-spacing:.02em}
+.lbl{font:600 11px var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.mono{font-family:var(--f-mono);font-size:12.5px}
+.muted{color:var(--muted)}
+section{display:flex;flex-direction:column;gap:24px}
+.block{display:flex;flex-direction:column;gap:10px;min-width:0}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.strip div{background:var(--sheet);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.strip b{font:700 28px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.strip small{color:var(--muted)}
+.bad{color:var(--bad)} .warn{color:var(--warn)} .ok{color:var(--ok)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.panel{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel.stance{border-color:var(--blue)}
+.panel p{margin:0}
+.attn{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.attn li{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;padding:10px 0;border-top:1px solid var(--rule)}
+.attn li:first-child{border-top:0;padding-top:2px}
+.attn button{all:unset;cursor:pointer;font-weight:600}
+.attn button:hover{color:var(--blue);text-decoration:underline}
+.attn .nx{grid-column:2;color:var(--muted);font-size:13px}
+.id{font:500 12px var(--f-mono);color:var(--blue)}
+.pill{display:inline-block;font:600 11px var(--f-body);padding:2px 8px;border-radius:99px;white-space:nowrap}
+.st-Open{background:var(--bad-bg);color:var(--bad)}
+.st-In-progress,.st-Watching{background:var(--blue-soft);color:var(--blue)}
+.st-Partly-resolved{background:var(--warn-bg);color:var(--warn)}
+.st-Resolved{background:var(--ok-bg);color:var(--ok)}
+.sev{font:600 11px var(--f-body);text-transform:uppercase;letter-spacing:.06em}
+.sev-High{color:var(--bad)} .sev-Medium{color:var(--warn)} .sev-Low{color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=search],select{font:14px var(--f-body);padding:7px 10px;border:1px solid var(--rule);border-radius:4px;background:var(--sheet);color:var(--ink);min-width:0}
+input[type=search]{flex:1 1 220px}
+.count{color:var(--muted);font-size:13px}
+.issues{display:flex;flex-direction:column;gap:8px}
+details.iss{background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--rule);border-radius:4px;min-width:0}
+details.iss.sv-High{border-left-color:var(--bad)} details.iss.sv-Medium{border-left-color:var(--warn)}
+details.iss[open]{border-color:var(--blue);border-left-width:4px}
+details.iss summary{list-style:none;cursor:pointer;padding:10px 14px;display:grid;grid-template-columns:44px 1fr auto;gap:2px 12px;align-items:baseline}
+details.iss summary::-webkit-details-marker{display:none}
+.s-title{font-weight:600;min-width:0}
+.s-meta{grid-column:2/4;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted)}
+.body{padding:0 14px 14px 70px;display:grid;gap:10px}
+.body p{margin:0;max-width:78ch}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;font-size:13px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;min-width:0}
+.next{background:var(--blue-soft);border-radius:4px;padding:8px 10px;max-width:78ch}
+.next b{color:var(--blue)}
+.tbl{overflow-x:auto;border:1px solid var(--rule);border-radius:6px;background:var(--sheet)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{background:var(--tint);text-align:left;font:600 11px var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.d{font:500 12.5px var(--f-mono);white-space:nowrap;color:var(--muted)}
+.tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--rule);display:flex;flex-direction:column;gap:12px}
+.tl li{position:relative;padding-left:18px;display:grid;grid-template-columns:120px 1fr;gap:4px 16px}
+.tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--sheet);border:2px solid var(--blue)}
+.tl .when{font:500 13px var(--f-mono);color:var(--muted)}
+.cgroup{display:flex;flex-direction:column;gap:8px}
+.copy{font:500 12px var(--f-body);border:1px solid var(--rule);background:var(--sheet);color:var(--ink);border-radius:3px;padding:1px 6px;cursor:pointer;margin-left:6px}
+.note{color:var(--muted);font-size:12.5px;max-width:80ch}
+@media (max-width:560px){
+  .body{padding-left:14px}
+  details.iss summary{grid-template-columns:40px 1fr}
+  details.iss summary .pill{grid-column:2;justify-self:start}
+  .s-meta{grid-column:2}
+  .kv{grid-template-columns:1fr}
+  .tl li{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---------- Bungalows & residents ---------- */
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:6px;border:1px solid var(--rule)}
+.k-in{background:var(--ok-bg)!important;border-color:var(--ok)!important;color:var(--ok)!important}
+.k-likely{background:var(--blue-soft)!important;border-color:var(--blue)!important;color:var(--blue)!important}
+.k-invite{background:var(--warn-bg)!important;border-color:var(--warn)!important;color:var(--warn)!important}
+.k-none{background:var(--sheet)!important;border-style:dashed!important;color:var(--muted)!important}
+.site{display:flex;flex-direction:column;gap:6px;overflow-x:auto;padding-bottom:4px}
+.brow{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center}
+.brow .bn{font:600 13px var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.units{display:flex;flex-wrap:wrap;gap:4px}
+.u{width:30px;height:28px;border:1px solid var(--rule);border-radius:3px;font:500 11px var(--f-mono);cursor:pointer;display:grid;place-items:center;padding:0}
+.u:hover{outline:2px solid var(--blue);outline-offset:1px}
+.bar{height:8px;border-radius:4px;background:var(--tint);overflow:hidden;display:flex;min-width:80px}
+.bar span{display:block;height:100%}
+.bar .b-in{background:var(--ok)} .bar .b-ct{background:var(--warn)}
+td.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.gp{font:600 11px var(--f-body);padding:2px 8px;border-radius:99px;white-space:nowrap;border:1px solid transparent}
+.btn{font:600 13px var(--f-body);border:1px solid var(--blue);background:var(--blue);color:var(--sheet);border-radius:4px;padding:7px 12px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:var(--sheet);color:var(--blue)}
+.btn:disabled{opacity:.5;cursor:default}
+.linkbtn{all:unset;cursor:pointer;color:var(--blue);font-weight:600;font-size:13px}
+.linkbtn:hover{text-decoration:underline}
+.linkbtn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.empty{background:var(--sheet);border:1px dashed var(--rule);border-radius:6px;padding:18px 16px;color:var(--muted)}
+td .sm{display:block;color:var(--muted);font-size:12px}
+dialog.ed{border:1px solid var(--rule);border-radius:8px;background:var(--sheet);color:var(--ink);padding:0;width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 48px)}
+dialog.ed::backdrop{background:rgba(10,14,22,.45)}
+.ed form{display:flex;flex-direction:column;gap:14px;padding:18px 18px 16px}
+.ed .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 14px}
+.fg label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);min-width:0}
+.fg label.wide{grid-column:1/-1}
+.fg input,.fg textarea{font:14px var(--f-body);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:7px 9px;min-width:0}
+.fg textarea{min-height:64px;resize:vertical}
+.fg input:read-only,.fg textarea:read-only{background:var(--tint);border-color:transparent}
+.ed .facts{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted)}
+.ed .acts{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.msg{font-size:13px} .msg.err{color:var(--bad)} .msg.ok{color:var(--ok)}
+@media (max-width:560px){.brow{grid-template-columns:1fr}}
+</style>
+
+<div class="gate" id="gate"></div>
+<div class="wrap" id="app" hidden>
+<header class="top">
+  <div>
+    <h1>Bungalow Owners Tracker</h1>
+    <p class="sub">Siddha Skyward bungalows, Baruipur. Who lives where, every open issue, decision, email and contact from the owners' WhatsApp group and the committee chat.</p>
+  </div>
+  <div class="stamp" id="stamp"></div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" aria-selected="true" data-tab="overview">Overview</button>
+  <button role="tab" aria-selected="false" data-tab="bungalows">Bungalows</button>
+  <button role="tab" aria-selected="false" data-tab="residents">Residents</button>
+  <button role="tab" aria-selected="false" data-tab="issues">Issues</button>
+  <button role="tab" aria-selected="false" data-tab="decisions">Decisions &amp; polls</button>
+  <button role="tab" aria-selected="false" data-tab="emails">Letters sent</button>
+  <button role="tab" aria-selected="false" data-tab="timeline">Timeline</button>
+  <button role="tab" aria-selected="false" data-tab="contacts">Contacts</button>
+</nav>
+
+<main>
+<section id="overview"></section>
+<section id="bungalows" hidden></section>
+<section id="residents" hidden></section>
+<section id="issues" hidden></section>
+<section id="decisions" hidden></section>
+<section id="emails" hidden></section>
+<section id="timeline" hidden></section>
+<section id="contacts" hidden></section>
+</main>
+</div>
+
+
+<style>
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--paper)}
+.gate .card{background:var(--sheet);border:1px solid var(--rule);border-top:4px solid var(--blue);border-radius:8px;padding:22px 22px 18px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px}
+.gate h1{font-size:28px}
+.gate input{font:15px var(--f-body);padding:9px 10px;border:1px solid var(--rule);border-radius:4px;background:var(--paper);color:var(--ink);width:100%}
+.gate .or{text-align:center;color:var(--muted);font-size:12px}
+.gate .btn{width:100%;text-align:center;padding:10px 12px;font-size:14px}
+</style>
+
+<style>
+/* ---------- Ask the tracker (chat) — marigold launcher, the one warm colour on a blue page ---------- */
+:root{ --chat:#c2410c; --chat-ink:#ffffff; --chat-soft:#fff1e8; --chat-edge:#f3c4a6; }
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){ --chat:#ff8c42; --chat-ink:#1d1006; --chat-soft:#3a2214; --chat-edge:#6b3a1c; }}
+:root[data-theme="dark"]{ --chat:#ff8c42; --chat-ink:#1d1006; --chat-soft:#3a2214; --chat-edge:#6b3a1c; }
+.cb-launch{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:8px;
+  font:600 15px var(--f-display);letter-spacing:.04em;text-transform:uppercase;background:var(--chat);color:var(--chat-ink);border:0;border-radius:999px;
+  padding:12px 18px 12px 14px;cursor:pointer;box-shadow:0 6px 18px rgba(194,65,12,.35),0 1px 3px rgba(0,0,0,.2)}
+.cb-launch:hover{filter:brightness(1.06)}
+.cb-launch:focus-visible{outline:3px solid var(--chat);outline-offset:3px}
+.cb-launch svg{width:22px;height:22px;flex:none}
+.cb-launch .dot{width:8px;height:8px;border-radius:50%;background:var(--chat-ink);opacity:.85}
+.cb-panel{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:41;width:min(400px,calc(100vw - 32px));height:min(620px,calc(100vh - 40px));
+  display:flex;flex-direction:column;background:var(--sheet);color:var(--ink);border:1px solid var(--chat-edge);border-top:4px solid var(--chat);border-radius:10px;
+  box-shadow:0 18px 48px rgba(10,14,22,.28);overflow:hidden;gap:0}
+.cb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:var(--chat-soft);border-bottom:1px solid var(--chat-edge)}
+.cb-head h2{font:700 19px/1.1 var(--f-display);margin:0}
+.cb-head p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.cb-x{all:unset;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border-radius:6px;color:var(--ink);font-size:20px;line-height:1}
+.cb-x:hover{background:var(--sheet)} .cb-x:focus-visible{outline:2px solid var(--chat)}
+.cb-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.cb-msg{max-width:88%;padding:9px 12px;border-radius:10px;font-size:13.5px;line-height:1.5;overflow-wrap:anywhere}
+.cb-msg p{margin:0} .cb-msg p+p,.cb-msg ul+p,.cb-msg p+ul{margin-top:6px}
+.cb-msg ul{margin:4px 0 0;padding-left:18px}
+.cb-me{align-self:flex-end;background:var(--chat);color:var(--chat-ink);border-bottom-right-radius:3px}
+.cb-bot{align-self:flex-start;background:var(--tint);border-bottom-left-radius:3px}
+.cb-bot.wait{color:var(--muted);font-style:italic}
+.cb-bot.err{background:var(--bad-bg);color:var(--bad)}
+.cb-intro{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:8px}
+.cb-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cb-chip{font:500 12.5px var(--f-body);border:1px solid var(--chat-edge);background:var(--sheet);color:var(--ink);border-radius:999px;padding:5px 10px;cursor:pointer;text-align:left}
+.cb-chip:hover{border-color:var(--chat);background:var(--chat-soft)}
+.cb-chip:focus-visible{outline:2px solid var(--chat);outline-offset:1px}
+.cb-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--rule);background:var(--sheet)}
+.cb-form textarea{flex:1;min-width:0;resize:none;font:14px/1.4 var(--f-body);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;height:40px;max-height:110px}
+.cb-form textarea:focus-visible{outline:2px solid var(--chat);outline-offset:0}
+.cb-send{font:600 13px var(--f-body);background:var(--chat);color:var(--chat-ink);border:0;border-radius:6px;padding:0 14px;cursor:pointer;white-space:nowrap}
+.cb-send:disabled{opacity:.55;cursor:default}
+.cb-send:focus-visible{outline:2px solid var(--chat);outline-offset:2px}
+.cb-foot{font-size:11px;color:var(--muted);padding:0 12px 10px;background:var(--sheet)}
+@media (max-width:560px){
+  .cb-panel{right:0;left:0;bottom:0;width:100%;height:min(82vh,calc(100vh - 24px));border-radius:12px 12px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .cb-launch{padding:12px 16px 12px 12px}
+}
+@media print{.cb-launch,.cb-panel{display:none}}
+</style>
+
+<button class="cb-launch" id="cb-open" hidden aria-haspopup="dialog" aria-controls="cb-panel">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></svg>
+  Ask the tracker
+</button>
+
+<section class="cb-panel" id="cb-panel" role="dialog" aria-modal="false" aria-labelledby="cb-title" hidden>
+  <div class="cb-head">
+    <div><h2 id="cb-title">Ask the tracker</h2><p>Answers come from this page: issues, decisions, contacts and the bungalow directory.</p></div>
+    <button class="cb-x" id="cb-close" aria-label="Close chat">×</button>
+  </div>
+  <div class="cb-log" id="cb-log" aria-live="polite">
+    <div class="cb-intro" id="cb-intro">
+      <p>Ask in English or Bengali. For example:</p>
+      <div class="cb-chips">
+        <button class="cb-chip">What are we paying for CAM right now, and why?</button>
+        <button class="cb-chip">What is the borga land problem and what should I do about mutation?</button>
+        <button class="cb-chip">Who do I contact about dirty water or no water?</button>
+        <button class="cb-chip">Who lives in Block 10?</button>
+        <button class="cb-chip">What happened at the last owners' meeting?</button>
+      </div>
+    </div>
+  </div>
+  <form class="cb-form" id="cb-form">
+    <label for="cb-q" class="lbl" style="position:absolute;left:-9999px">Your question</label>
+    <textarea id="cb-q" rows="1" placeholder="Type a question…" autocomplete="off"></textarea>
+    <button class="cb-send" id="cb-send" type="submit">Send</button>
+  </form>
+  <div class="cb-foot">Answers come from Google Gemini using only this tracker. It can be wrong: check the tabs before acting on anything important.</div>
+</section>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SB_URL="https://etnblfkjnxckfbjlwbsq.supabase.co", SB_KEY="sb_publishable_utYI-n_-VHiBXW4sa2QULA_C8lklLsF";
+const sb = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, detectSessionInUrl:true, flowType:"pkce"}});
+const gate = document.getElementById("gate"), appEl = document.getElementById("app");
+const escG = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function gateCard(inner){ gate.hidden=false; appEl.hidden=true; document.getElementById("cb-open").hidden=true; gate.innerHTML=`<div class="card"><h1>Bungalow Owners Tracker</h1><p class="sub">Siddha Skyward bungalows, Baruipur. For bungalow owners only.</p>${inner}</div>`; }
+function showSignIn(note){
+  gateCard(`${note?`<p class="msg err">${escG(note)}</p>`:""}
+    <button class="btn" id="g-google">Sign in with Google</button>
+    <div class="or">or get a sign-in link by email</div>
+    <form id="g-mail" style="display:flex;flex-direction:column;gap:8px">
+      <input type="email" id="g-email" required placeholder="The email you gave the owners' group" autocomplete="email">
+      <button class="btn ghost" type="submit">Email me a sign-in link</button>
+    </form>
+    <p class="note">Use the same email address as on your confirmation form. Not on the list yet? Fill in the <a href="https://docs.google.com/forms/d/e/1FAIpQLSdofW3Mdm_6ZvNskOB6HyVeFeUM1fzqezCYcivhBqa_pQAU9A/viewform" target="_blank" rel="noopener">owners' form</a> and an admin will add you.</p>
+    <p class="msg" id="g-msg"></p>`);
+  const here = location.origin + location.pathname;
+  document.getElementById("g-google").onclick = async () => {
+    const {error} = await sb.auth.signInWithOAuth({provider:"google", options:{redirectTo:here}});
+    if (error) document.getElementById("g-msg").textContent = "Google sign-in isn't switched on yet. Use the email link instead, or ask an admin.";
+  };
+  document.getElementById("g-mail").onsubmit = async e => {
+    e.preventDefault(); const m=document.getElementById("g-msg"); m.className="msg"; m.textContent="Sending…";
+    const email=document.getElementById("g-email").value.trim();
+    const {error} = await sb.auth.signInWithOtp({email, options:{emailRedirectTo:here}});
+    if (error){ m.className="msg err"; m.textContent = /rate/i.test(error.message) ? "Too many sign-in emails right now. Please try again in an hour." : "Couldn't send the email: " + error.message; }
+    else { m.className="msg ok"; m.textContent = "Check your inbox (and spam) for the sign-in link from the tracker, then tap it on this device."; }
+  };
+}
+let booted=false;
+async function start(){
+  const {data:{session}} = await sb.auth.getSession();
+  if (!session){ showSignIn(); return; }
+  const [{data:rows,error:e1},{data:content,error:e2}] = await Promise.all([
+    sb.from("bungalows").select("*").order("block").order("unit"), sb.from("content").select("key,data")]);
+  if (e1||e2||!content||!content.length){
+    gateCard(`<p>You're signed in as <b>${escG(session.user.email)}</b>, but that email isn't on the owners' list yet.</p>
+      <p class="note">Sign in with the email you gave on the owners' form, or fill in the <a href="https://docs.google.com/forms/d/e/1FAIpQLSdofW3Mdm_6ZvNskOB6HyVeFeUM1fzqezCYcivhBqa_pQAU9A/viewform" target="_blank" rel="noopener">form</a> and an admin will add you (usually within a week).</p>
+      <button class="btn ghost" id="g-out">Use a different email</button>`);
+    document.getElementById("g-out").onclick = async()=>{ await sb.auth.signOut(); showSignIn(); };
+    return;
+  }
+  const D = content.find(c=>c.key==="D").data, meta=(content.find(c=>c.key==="meta")||{}).data||{};
+  window.TRACKER_META = meta; window.TRACKER_D = D;
+  gate.hidden=true; appEl.hidden=false; document.getElementById("cb-open").hidden=false;
+  if (!booted){ booted=true; bootTracker(D, rows, meta); }
+}
+sb.auth.onAuthStateChange((ev)=>{ if (ev==="SIGNED_IN"||ev==="SIGNED_OUT") start(); });
+document.addEventListener("click", async e=>{ if (e.target && e.target.id==="signout"){ e.preventDefault(); await sb.auth.signOut(); location.reload(); }});
+
+function bootTracker(D, ROWS, META){
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cls = s => s.replace(/\s+/g, "-");
+const fmt = iso => { const d = new Date(iso + "T00:00:00"); return isNaN(d) ? iso : d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}); };
+const pill = st => `<span class="pill st-${cls(st)}">${esc(st)}</span>`;
+
+const M = D.meta;
+$("#stamp").innerHTML = `Updated ${esc(window.TRACKER_META && window.TRACKER_META.asof || M.asof)}<br><a class="linkbtn" href="#" id="signout">Sign out</a>`;
+
+/* ---------- Overview ---------- */
+(function(){
+  const open = D.issues.filter(i => i.status !== "Resolved");
+  const high = open.filter(i => i.sev === "High");
+  const resolved = D.issues.length - open.length;
+  const sevRank = {High:0,Medium:1,Low:2};
+  const attn = high.sort((a,b)=> b.last.localeCompare(a.last));
+  const cats = [...new Set(D.issues.map(i=>i.cat))];
+  const catRows = cats.map(c => {
+    const all = D.issues.filter(i=>i.cat===c), op = all.filter(i=>i.status!=="Resolved");
+    return `<tr><td>${esc(c)}</td><td class="d">${op.length} of ${all.length}</td><td>${op.filter(i=>i.sev==="High").map(i=>`<span class="id">${i.id}</span>`).join(" ") || '<span class="muted">—</span>'}</td></tr>`;
+  }).join("");
+  $("#overview").innerHTML = `
+  <div class="strip">
+    <div><span class="lbl">Open issues</span><b>${open.length}</b><small>of ${D.issues.length} tracked</small></div>
+    <div><span class="lbl">High priority</span><b class="bad">${high.length}</b><small>open now</small></div>
+    <div><span class="lbl">Resolved</span><b class="ok">${resolved}</b><small>closed out</small></div>
+    <div><span class="lbl">Owners in group</span><b><span id="ov-ingroup">${M.in_group}</span><span class="muted" style="font-size:18px"> / ${M.total_bungalows}</span></b><small>bungalows represented</small></div>
+  </div>
+
+  <div class="two">
+    <div class="panel stance">
+      <span class="lbl">Current group stance on CAM</span>
+      <p><b>Pay ₹2.70 per sq ft of built-up area, including GST,</b> while the rate is disputed. Skyward still bills ₹4 and adds interest on the difference. The July–September bill was due 30 Sep 2026.</p>
+      <p class="note">Agreed by poll on 3 Apr 2026 (9–1) and confirmed as an interim rate on 13 Apr. Nominees to the CAM committee are awaiting confirmation.</p>
+    </div>
+    <div class="panel">
+      <span class="lbl">Who speaks for the bungalows</span>
+      <p>${D.people.slice(0,4).map(p=>`<b>${esc(p.name)}</b> <span class="mono muted">${esc(p.unit)}</span>`).join(" · ")}</p>
+      <p class="note">Bungalow committee since 1 May 2026 (Dipayan is convenor). On 15 Sep owners voted 20–0 for one joint committee with the apartment owners, split into two sub-committees.</p>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>Needs attention</h2>
+    <div class="panel"><ul class="attn">${attn.map(i=>`<li><span class="id">${i.id}</span><button data-go="${i.id}">${esc(i.title)}</button><span class="nx">${esc(i.next)}</span></li>`).join("")}</ul></div>
+  </div>
+
+  <div class="two">
+    <div class="block">
+      <h2>Open by area</h2>
+      <div class="tbl"><table><thead><tr><th>Area</th><th>Open</th><th>High priority</th></tr></thead><tbody>${catRows}</tbody></table></div>
+    </div>
+    <div class="block">
+      <h2>Coming up</h2>
+      <div class="tbl"><table><tbody>${D.events.map(e=>`<tr><td><b>${esc(e.what)}</b><br><span class="muted">${esc(e.detail)}</span></td><td class="d">${esc(e.when)}</td></tr>`).join("")}</tbody></table></div>
+    </div>
+  </div>`;
+  $("#overview").addEventListener("click", e => {
+    const b = e.target.closest("[data-go]"); if (!b) return;
+    show("issues"); const el = document.getElementById("iss-"+b.dataset.go);
+    if (el){ el.open = true; el.scrollIntoView({block:"start"}); }
+  });
+})();
+
+/* ---------- Issues ---------- */
+(function(){
+  const cats = [...new Set(D.issues.map(i=>i.cat))];
+  const sts = ["Open","In progress","Partly resolved","Watching","Resolved"];
+  $("#issues").innerHTML = `
+  <div class="block">
+    <h2>Issue register</h2>
+    <p class="note">Each row is one problem raised in the chats. Message numbers point back to the export so anyone can check the original words.</p>
+  </div>
+  <div class="tools">
+    <input type="search" id="q" placeholder="Search issues, bungalows, names" aria-label="Search issues">
+    <select id="fc" aria-label="Area"><option value="">All areas</option>${cats.map(c=>`<option>${esc(c)}</option>`).join("")}</select>
+    <select id="fs" aria-label="Status"><option value="active">Not resolved</option><option value="">Any status</option>${sts.map(s=>`<option>${s}</option>`).join("")}</select>
+    <span class="count" id="cnt"></span>
+  </div>
+  <div class="issues" id="list"></div>`;
+  const rank = {High:0,Medium:1,Low:2};
+  const sorted = [...D.issues].sort((a,b)=> (a.status==="Resolved")-(b.status==="Resolved") || rank[a.sev]-rank[b.sev] || b.last.localeCompare(a.last));
+  $("#list").innerHTML = sorted.map(i=>`
+    <details class="iss sv-${i.sev}" id="iss-${i.id}" data-cat="${esc(i.cat)}" data-st="${esc(i.status)}" data-txt="${esc((i.id+" "+i.title+" "+i.summary+" "+i.who+" "+i.next+" "+i.owner).toLowerCase())}">
+      <summary><span class="id">${i.id}</span><span class="s-title">${esc(i.title)}</span>${pill(i.status)}
+        <span class="s-meta"><span class="sev sev-${i.sev}">${i.sev}</span><span>${esc(i.cat)}</span><span>Last raised ${fmt(i.last)}</span></span></summary>
+      <div class="body">
+        <p>${esc(i.summary)}</p>
+        <div class="next"><b>Next step.</b> ${esc(i.next)}</div>
+        <dl class="kv">
+          <dt>Affects</dt><dd>${esc(i.who)}</dd>
+          <dt>Follow-up by</dt><dd>${esc(i.owner)}</dd>
+          <dt>First raised</dt><dd>${fmt(i.first)}</dd>
+          <dt>Messages</dt><dd class="mono">${esc(i.refs)}</dd>
+        </dl>
+      </div>
+    </details>`).join("");
+  function apply(){
+    const q = $("#q").value.trim().toLowerCase(), c = $("#fc").value, s = $("#fs").value;
+    let n = 0;
+    document.querySelectorAll("details.iss").forEach(el=>{
+      const ok = (!q || el.dataset.txt.includes(q)) && (!c || el.dataset.cat===c) &&
+        (s==="" || (s==="active" ? el.dataset.st!=="Resolved" : el.dataset.st===s));
+      el.hidden = !ok; if (ok) n++;
+    });
+    $("#cnt").textContent = `${n} shown`;
+  }
+  ["#q","#fc","#fs"].forEach(s=>$(s).addEventListener("input",apply));
+  apply();
+})();
+
+/* ---------- Decisions ---------- */
+$("#decisions").innerHTML = `
+  <div class="block"><h2>Decisions and polls</h2><p class="note">What the group agreed, in order. Poll counts are as they stood in the export.</p></div>
+  <div class="tbl"><table><thead><tr><th>Date</th><th>Decision</th><th>Messages</th></tr></thead><tbody>
+  ${[...D.decisions].reverse().map(d=>`<tr><td class="d">${fmt(d.date)}</td><td><b>${esc(d.title)}</b>${d.detail?`<br><span class="muted">${esc(d.detail)}</span>`:""}</td><td class="d">${esc(d.refs)}</td></tr>`).join("")}
+  </tbody></table></div>`;
+
+/* ---------- Emails ---------- */
+$("#emails").innerHTML = `
+  <div class="block"><h2>Letters sent to Skyward</h2><p class="note">Collective emails go from the group mailbox with every owner on the details sheet copied. Individual letters shared in the group are listed too, so others can add their names.</p></div>
+  <div class="tbl"><table><thead><tr><th>Date</th><th>From → to</th><th>Subject</th><th>Outcome</th></tr></thead><tbody>
+  ${[...D.emails].reverse().map(e=>`<tr><td class="d">${fmt(e.date)}</td><td>${esc(e.route)}</td><td><b>${esc(e.subject)}</b></td><td class="muted">${esc(e.outcome)}</td></tr>`).join("")}
+  </tbody></table></div>`;
+
+/* ---------- Timeline ---------- */
+$("#timeline").innerHTML = `
+  <div class="block"><h2>Project timeline</h2><p class="note">Key dates for the bungalows as reported in the chats and the legal kit.</p></div>
+  <ul class="tl">${D.timeline.map(t=>`<li><span class="when">${esc(t.when)}</span><span>${esc(t.what)}</span></li>`).join("")}</ul>`;
+
+/* ---------- Contacts ---------- */
+(function(){
+  const groups = [...new Set(D.contacts.map(c=>c.group))];
+  $("#contacts").innerHTML = `
+  <div class="block"><h2>Contacts</h2><p class="note">Builder staff, the apartment owners' association, services owners have recommended, and emergency numbers. Residents' own details are in the Residents tab.</p></div>
+  ${groups.map(g=>`<div class="cgroup"><h3>${esc(g)}</h3><div class="tbl"><table><tbody>
+    ${D.contacts.filter(c=>c.group===g).map(c=>`<tr><td style="width:30%"><b>${esc(c.name)}</b></td><td class="muted" style="width:32%">${esc(c.role)}</td><td><span class="mono">${esc(c.reach)}</span>${/[@+0-9]{6,}/.test(c.reach)?`<button class="copy" data-copy="${esc(c.reach)}">Copy</button>`:""}</td></tr>`).join("")}
+  </tbody></table></div></div>`).join("")}
+  <div class="cgroup"><h3>Group roles</h3><div class="tbl"><table><tbody>
+    ${D.people.map(p=>`<tr><td style="width:30%"><b>${esc(p.name)}</b></td><td class="mono" style="width:12%">${esc(p.unit)}</td><td class="muted">${esc(p.role)}</td></tr>`).join("")}
+  </tbody></table></div></div>`;
+  $("#contacts").addEventListener("click", async e=>{
+    const b = e.target.closest("[data-copy]"); if(!b) return;
+    try{ await navigator.clipboard.writeText(b.dataset.copy); b.textContent="Copied"; }
+    catch{ const r=document.createRange(); r.selectNodeContents(b.previousElementSibling); const s=getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent="Selected"; }
+    setTimeout(()=>b.textContent="Copy",1500);
+  });
+})();
+
+/* ---------- Bungalows & residents (shared, editable) ---------- */
+const UNASSIGNED = [
+  {src:"WhatsApp group members", who:"S.Sen.Karmakar, Uttam Karmakar, Md Alamgir Ansari, Taposhi Swar India, Sonali Acharya, Paramita, Ritz, J", note:"In the group, bungalow number not known yet"},
+  {src:"Residents mentioned in chat (May 2026)", who:"Nilanjana Bhattacharjee, Santanu Ghosh, Abhishek Saraf, Debasree Majumder, Barnali De", note:"Bungalow number and email not known"},
+  {src:"WhatsApp numbers with no name", who:"+91 99209 08902, +91 89601 36696, +91 98303 11102, +91 77599 77587, +91 98318 96422, +91 96468 07448, +91 91433 87792, +91 86985 11667, +91 88052 49500, +91 98302 15599, +1 (609) 414-0202", note:"In the group export, not matched to any bungalow"}
+];
+const GS = {in:"In group", likely:"Likely in group", invite:"Not in group yet", none:"No contact yet"};
+const FIELDS = [
+  ["names","Owner / resident names","wide"],["phones","Phone numbers",""],["emails","Email addresses",""],
+  ["wa","WhatsApp name",""],["lives","Lives in",""],["occ","Occupation",""],["handover","Handover date",""],
+  ["keys","Keys",""],["notes","Notes","wide"]
+];
+const DIR = {rows:[], byId:new Map(), db:null, user:null, writable:null, meta:{}, loaded:false, failed:false};
+const hasContact = r => !!((r.names||"").trim() || (r.phones||"").trim() || (r.emails||"").trim());
+const gstat = r => !hasContact(r) ? "none" : (r.group==="in"||r.group==="likely") ? r.group : "invite";
+const bLabel = r => `B${r.block}/${r.unit}`;
+
+function dirEmpty(msg){
+  const h = `<div class="empty">${msg}</div>`;
+  $("#bungalows").innerHTML = `<div class="block"><h2>Bungalows</h2><p class="note">All 130 bungalows by block, with who lives in each and whether they are in the WhatsApp group.</p></div>${h}`;
+  $("#residents").innerHTML = `<div class="block"><h2>Residents</h2><p class="note">Names and contact details for each bungalow.</p></div>${h}`;
+}
+dirEmpty("Loading the bungalow directory…");
+
+function formLink(){
+  return DIR.meta.formUrl ? `<a class="btn" href="${esc(DIR.meta.formUrl)}" target="_blank" rel="noopener">Confirm your details (form)</a>` : "";
+}
+
+function renderBungalows(){
+  const R = DIR.rows;
+  const n = k => R.filter(r=>gstat(r)===k).length;
+  const withC = R.filter(hasContact).length;
+  const blocks = [...new Set(R.map(r=>r.block))].sort((a,b)=>a-b);
+  const site = blocks.map(b=>{
+    const us = R.filter(r=>r.block===b).sort((x,y)=>x.unit-y.unit);
+    return `<div class="brow"><span class="bn">Block ${b}</span><div class="units">${us.map(r=>{const g=gstat(r);
+      return `<button class="u k-${g}" data-open="${esc(r.id)}" title="${esc(bLabel(r)+" · "+(r.names||"No contact yet")+" · "+GS[g])}" aria-label="${esc(bLabel(r)+", "+GS[g])}">${r.unit}</button>`;}).join("")}</div></div>`;
+  }).join("");
+  const rows = blocks.map(b=>{
+    const us=R.filter(r=>r.block===b), c=us.filter(hasContact).length, g=us.filter(r=>["in","likely"].includes(gstat(r))).length;
+    const oc=[...new Set(us.map(r=>r.oc))].join(", ");
+    return `<tr><td><b>Block ${b}</b><span class="sm">${esc(us[0].phase)} · ${esc(oc)}</span></td><td class="num">${us.length}</td><td class="num">${c}</td><td class="num">${g}</td>
+      <td style="width:34%"><div class="bar" title="${g} in group, ${c-g} contact only, ${us.length-c} unknown"><span class="b-in" style="width:${g/us.length*100}%"></span><span class="b-ct" style="width:${(c-g)/us.length*100}%"></span></div></td></tr>`;
+  }).join("");
+  $("#bungalows").innerHTML = `
+  <div class="block"><h2>Bungalows</h2>
+    <p class="note">All 130 bungalows by block. Tap a bungalow to see who lives there${DIR.writable===false?"":" or correct the details"}. The quickest way for owners to update their own details is the confirmation form.</p>
+    <div class="tools">${formLink()}</div></div>
+  <div class="strip">
+    <div><span class="lbl">Bungalows</span><b>${R.length}</b><small>in ${blocks.length} blocks</small></div>
+    <div><span class="lbl">With contact</span><b>${withC}</b><small>${R.length-withC} still unknown</small></div>
+    <div><span class="lbl">In the group</span><b class="ok">${n("in")+n("likely")}</b><small>${n("likely")} matched by name only</small></div>
+    <div><span class="lbl">Not in group yet</span><b class="warn">${n("invite")}</b><small>known contact, to invite</small></div>
+  </div>
+  <div class="block"><h2>Site map</h2>
+    <div class="legend"><span><i class="k-in"></i>In group</span><span><i class="k-likely"></i>Likely in group (name match)</span><span><i class="k-invite"></i>Known contact, not in group</span><span><i class="k-none"></i>No contact yet</span></div>
+    <div class="panel"><div class="site">${site}</div></div></div>
+  <div class="block"><h2>Coverage by block</h2>
+    <div class="tbl"><table><thead><tr><th>Block</th><th class="num">Units</th><th class="num">Contact</th><th class="num">In group</th><th>Coverage</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="note">Green is in the group, amber is a known contact not yet in the group, grey is no contact. OC status comes from the legal kit.</p></div>`;
+}
+
+function renderResidents(){
+  const q0 = $("#rq")?.value || "", b0 = $("#rb")?.value || "", s0 = $("#rs")?.value || "contact";
+  const blocks = [...new Set(DIR.rows.map(r=>r.block))].sort((a,b)=>a-b);
+  $("#residents").innerHTML = `
+  <div class="block"><h2>Residents</h2>
+    <p class="note">Names and contact details for each bungalow, gathered from the residents sheet, maintenance bills and the WhatsApp group. Please keep these within the bungalow owners.</p>
+    <div class="tools">${formLink()}</div></div>
+  <div class="tools">
+    <input type="search" id="rq" placeholder="Search names, numbers, emails, bungalow" aria-label="Search residents">
+    <select id="rb" aria-label="Block"><option value="">All blocks</option>${blocks.map(b=>`<option value="${b}">Block ${b}</option>`).join("")}</select>
+    <select id="rs" aria-label="Show"><option value="contact">With contact</option><option value="">All bungalows</option><option value="in">In group</option><option value="invite">Not in group yet</option><option value="none">No contact yet</option></select>
+    <span class="count" id="rcnt"></span>
+  </div>
+  <div class="tbl"><table><thead><tr><th>Bungalow</th><th>Residents</th><th>Phone</th><th>Email</th><th>Lives in</th><th>Group</th><th></th></tr></thead><tbody id="rbody"></tbody></table></div>
+  <div class="block"><h3>Contacts without a bungalow number</h3>
+    <div class="tbl"><table><tbody>${UNASSIGNED.map(u=>`<tr><td style="width:26%"><b>${esc(u.src)}</b><span class="sm">${esc(u.note)}</span></td><td>${esc(u.who)}</td></tr>`).join("")}</tbody></table></div>
+    <p class="note">If you know which bungalow any of these belong to, add them to that bungalow or tell an admin.</p></div>`;
+  $("#rq").value=q0; $("#rb").value=b0; $("#rs").value=s0;
+  ["#rq","#rb","#rs"].forEach(s=>$(s).addEventListener("input",fillResidents));
+  fillResidents();
+}
+function fillResidents(){
+  const q=$("#rq").value.trim().toLowerCase(), b=$("#rb").value, s=$("#rs").value;
+  const list = DIR.rows.filter(r=>{
+    const g=gstat(r);
+    if (b && String(r.block)!==b) return false;
+    if (s==="contact" && g==="none") return false;
+    if (s==="in" && !(g==="in"||g==="likely")) return false;
+    if ((s==="invite"||s==="none") && g!==s) return false;
+    if (q && ![r.id,bLabel(r),r.names,r.phones,r.emails,r.wa,r.lives,r.occ].join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  });
+  $("#rcnt").textContent = `${list.length} shown`;
+  $("#rbody").innerHTML = list.map(r=>{const g=gstat(r); return `<tr>
+    <td class="d">${esc(bLabel(r))}</td>
+    <td>${r.names?`<b>${esc(r.names)}</b>`:'<span class="muted">—</span>'}${r.occ?`<span class="sm">${esc(r.occ)}</span>`:""}</td>
+    <td class="mono">${esc(r.phones).replace(/;\s*/g,"<br>")||'<span class="muted">—</span>'}</td>
+    <td class="mono" style="word-break:break-all">${esc(r.emails).replace(/;\s*|\s\/\s/g,"<br>")||'<span class="muted">—</span>'}</td>
+    <td>${esc(r.lives)||'<span class="muted">—</span>'}</td>
+    <td><span class="gp k-${g}">${GS[g]}</span></td>
+    <td><button class="linkbtn" data-open="${esc(r.id)}">${DIR.writable===false?"View":"View / edit"}</button></td></tr>`;}).join("") || `<tr><td colspan="7" class="muted">No bungalows match.</td></tr>`;
+}
+
+/* editor dialog */
+const dlg = document.createElement("dialog"); dlg.className="ed"; dlg.id="ed"; document.body.appendChild(dlg);
+let editing = null;
+async function openEditor(id){
+  const r = DIR.byId.get(id); if(!r) return; editing = id;
+  const ro = DIR.writable===false || !DIR.db;
+  let who = "";
+  if (r.updatedBy && r.updatedBy!=="import" && DIR.user){ try{ const ps = await DIR.user.profiles([r.updatedBy]); who = ps[r.updatedBy].name || "a resident"; }catch{} }
+  const when = r.updatedAt ? new Date(r.updatedAt).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}) : "";
+  dlg.innerHTML = `<form method="dialog" id="edf">
+    <div class="hd"><h2>${esc(bLabel(r))}</h2><span class="gp k-${gstat(r)}">${GS[gstat(r)]}</span></div>
+    <div class="facts"><span>${esc(r.phase)}</span><span>${esc(r.oc)}</span>${r.source?`<span>Source: ${esc(r.source)}</span>`:""}<span>${r.updatedBy==="import"?"Imported 10 Oct 2026":when?`Updated ${esc(when)}${who?` by ${esc(who)}`:""}`:""}</span></div>
+    <div class="fg">${FIELDS.map(([k,l,w])=>`<label class="${w}" for="f-${k}">${l}${k==="notes"||k==="names"?`<textarea id="f-${k}" ${ro?"readonly":""}>${esc(r[k])}</textarea>`:`<input id="f-${k}" value="${esc(r[k])}" ${ro?"readonly":""}>`}</label>`).join("")}</div>
+    ${r.groupNote?`<p class="note">WhatsApp check: ${esc(r.groupNote)}</p>`:""}
+    <div class="acts"><span class="msg" id="edmsg">${ro?"You can view these details. To correct them, use the confirmation form or message an admin.":"Separate several numbers or emails with a semicolon."}</span>
+      <span class="tools"><button class="btn ghost" value="cancel" id="edclose">Close</button>${ro?"":`<button class="btn" id="edsave" value="save">Save changes</button>`}</span></div>
+  </form>`;
+  dlg.showModal();
+  $("#edsave")?.addEventListener("click", e=>{ e.preventDefault(); saveEditor(); });
+}
+async function saveEditor(){
+  const r = DIR.byId.get(editing); if(!r) return;
+  const patch = {}, diff = {};
+  FIELDS.forEach(([k])=>{ const v=$("#f-"+k).value.trim(); if (v !== (r[k]||"")) { patch[k]=v; diff[k]={from:r[k]||"",to:v}; } });
+  const msg = $("#edmsg");
+  if (!Object.keys(patch).length){ dlg.close(); return; }
+  const btn=$("#edsave"); btn.disabled=true; msg.className="msg"; msg.textContent="Saving…";
+  try{
+    const uid = DIR.user ? await DIR.user.id() : null;
+    const at = new Date().toISOString();
+    await DIR.db.doc("bungalows/"+r.id).update({...patch, updatedAt:at, updatedBy:uid||"unknown"});
+    try{ await DIR.db.collection("changes").add({bungalow:r.id, fields:diff, at, by:uid||"unknown"}); }catch{}
+    msg.className="msg ok"; msg.textContent="Saved. Everyone with the page open sees the change.";
+    setTimeout(()=>{ if(dlg.open) dlg.close(); }, 900);
+  }catch(e){
+    btn.disabled=false; msg.className="msg err";
+    if (e && e.code==="invalid_argument"){ DIR.writable=false; msg.textContent="Your access lets you view but not edit. Use the confirmation form or ask an admin for edit access."; }
+    else msg.textContent="Couldn't save just now. Check your connection and try again.";
+  }
+}
+document.addEventListener("click", e=>{ const b=e.target.closest("[data-open]"); if(b) openEditor(b.dataset.open); });
+
+function renderDir(){
+  if (!DIR.rows.length){
+    dirEmpty("No bungalows in the directory yet. An admin will load them shortly.");
+    return;
+  }
+  renderBungalows(); renderResidents();
+  const ig = DIR.rows.filter(r=>["in","likely"].includes(gstat(r))).length;
+  const el = $("#ov-ingroup"); if (el) el.textContent = ig;
+}
+
+DIR.writable=false; DIR.meta=META;
+DIR.rows = ROWS.map(r=>({...r, group:r.grp, groupNote:r.group_note})).sort((a,b)=>a.block-b.block||a.unit-b.unit);
+DIR.byId = new Map(DIR.rows.map(r=>[r.id,r])); DIR.loaded=true; renderDir();
+/* ---------- Tabs ---------- */
+function show(id){
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===id));
+  document.querySelectorAll("main > section").forEach(s=>s.hidden = s.id!==id);
+  try{ localStorage.setItem("bot-tab", id); }catch{}
+  window.scrollTo({top:0});
+}
+document.querySelector("nav.tabs").addEventListener("click", e=>{ const b=e.target.closest("button"); if(b) show(b.dataset.tab); });
+(function(){ const h = location.hash.slice(1); let t=null; try{ t=localStorage.getItem("bot-tab"); }catch{}
+  const id = document.getElementById(h) ? h : t; if (id && document.getElementById(id)) show(id); })();
+}
+start();
+</script>
+
+<script>
+(function(){
+  const $c = s => document.getElementById(s);
+  const openBtn = $c("cb-open"), panel = $c("cb-panel"), log = $c("cb-log"), form = $c("cb-form"), box = $c("cb-q"), send = $c("cb-send");
+  let busy = false, turns = [];
+  const escH = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  function openPanel(){ panel.hidden = false; openBtn.hidden = true; setTimeout(()=>box.focus(), 30); }
+  function closePanel(){ panel.hidden = true; openBtn.hidden = false; openBtn.focus(); }
+  openBtn.addEventListener("click", openPanel);
+  $c("cb-close").addEventListener("click", closePanel);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) closePanel(); });
+  log.addEventListener("click", e => { const b = e.target.closest(".cb-chip"); if (b && !busy) ask(b.textContent); });
+  box.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+  box.addEventListener("input", () => { box.style.height = "40px"; box.style.height = Math.min(box.scrollHeight, 110) + "px"; });
+  form.addEventListener("submit", e => { e.preventDefault(); if (busy) return; const q = box.value.trim(); if (q) ask(q); });
+  function render(text){
+    const lines = escH(text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").split(/\n/);
+    let html = "", inList = false;
+    for (const raw of lines){ const l = raw.trim();
+      if (/^[-•*]\s+/.test(l)){ if (!inList){ html += "<ul>"; inList = true; } html += "<li>" + l.replace(/^[-•*]\s+/, "") + "</li>"; continue; }
+      if (inList){ html += "</ul>"; inList = false; } if (l) html += "<p>" + l + "</p>"; }
+    if (inList) html += "</ul>"; return html || "<p></p>";
+  }
+  function bubble(cls, html){ const d = document.createElement("div"); d.className = "cb-msg " + cls; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+  const COPY = { not_configured:"The chat isn't switched on yet. An admin needs to add the AI key.", rate_limited:"You've asked a lot today. Please try again tomorrow.", not_owner:"Your email isn't on the owners' list, so the chat is off.", not_signed_in:"Please sign in again." };
+  async function ask(q){
+    const intro = $c("cb-intro"); if (intro) intro.remove();
+    box.value = ""; box.style.height = "40px"; bubble("cb-me", render(q));
+    turns.push({role:"user", content:q}); while (turns.length > 12) turns.shift();
+    const out = bubble("cb-bot wait", "<p>Thinking…</p>"); busy = true; send.disabled = true;
+    try{
+      const {data:{session}} = await sb.auth.getSession();
+      const r = await fetch(SB_URL + "/functions/v1/ask", {method:"POST", headers:{"Content-Type":"application/json", apikey:SB_KEY, Authorization:"Bearer " + (session ? session.access_token : "")}, body: JSON.stringify({turns})});
+      const j = await r.json().catch(()=>({}));
+      if (!r.ok || !j.text){ turns.pop(); out.className = "cb-msg cb-bot err"; out.innerHTML = render(COPY[j.error] || "Something went wrong. Try again in a moment."); }
+      else { out.className = "cb-msg cb-bot"; out.innerHTML = render(j.text); turns.push({role:"assistant", content:j.text}); }
+    }catch{ turns.pop(); out.className = "cb-msg cb-bot err"; out.innerHTML = render("Couldn't reach the chat. Check your connection."); }
+    finally{ busy = false; send.disabled = false; box.focus(); log.scrollTop = log.scrollHeight; }
+  }
+})();
+</script>
+</body></html>
