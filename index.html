@@ -246,7 +246,7 @@ dialog.ed::backdrop{background:rgba(10,14,22,.45)}
 
 <button class="cb-launch" id="cb-open" hidden aria-haspopup="dialog" aria-controls="cb-panel">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></svg>
-  Ask the tracker
+  <span class="cb-lbl">Ask the tracker</span>
 </button>
 
 <section class="cb-panel" id="cb-panel" role="dialog" aria-modal="false" aria-labelledby="cb-title" hidden>
@@ -734,4 +734,32 @@ function setTheme(t){
 setTheme(getTheme());
 document.addEventListener("click",e=>{ if(e.target&&e.target.id==="themebtn"){ const t=getTheme(); setTheme(t==="auto"?"dark":t==="dark"?"light":"auto"); }});
 </script>
+
+<style>
+/* phone layout */
+@media (max-width:640px){
+  nav.tabs{scroll-snap-type:x proximity}
+  nav.tabs::after{content:"";position:sticky;right:0;flex:0 0 40px;margin-left:-40px;pointer-events:none;background:linear-gradient(to right,transparent,var(--paper) 80%)}
+  nav.tabs button{scroll-snap-align:start;flex:0 0 auto}
+  .tbl:has(#rbody){overflow:visible;border:0;background:none}
+  .tbl:has(#rbody) table, .tbl:has(#rbody) tbody{display:block;width:100%}
+  .tbl:has(#rbody) thead{display:none}
+  #rbody tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+  #rbody td{display:block;border:0;padding:0;min-width:0}
+  #rbody td:nth-child(1){grid-column:1;font-weight:600;font-size:15px}
+  #rbody td:nth-child(6){grid-column:2;grid-row:1;justify-self:end}
+  #rbody td:nth-child(2){grid-column:1 / -1}
+  #rbody td:nth-child(3),#rbody td:nth-child(4),#rbody td:nth-child(5){grid-column:1 / -1}
+  #rbody td:nth-child(3)::before{content:"Phone";display:block;font:600 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+  #rbody td:nth-child(4)::before{content:"Email";display:block;font:600 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+  #rbody td:nth-child(5)::before{content:"Lives in";display:block;font:600 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+  #rbody td:nth-child(7){grid-column:1 / -1;justify-self:end}
+  #rbody td[colspan]{grid-column:1 / -1}
+}
+@media (max-width:560px){
+  .cb-launch{padding:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  .cb-launch .cb-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .wrap{padding-bottom:84px}
+}
+</style>
 </body></html>
