@@ -1,6 +1,15 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Bungalow Owners Tracker</title>
 <meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SSB Owners">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#2446a6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12151c" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -8,7 +17,7 @@
 :root{
   --paper:#f5f6f8; --sheet:#ffffff; --ink:#1b2230; --muted:#5d6678; --rule:#dde1e8; --tint:#eef1f7;
   --blue:#2446a6; --blue-soft:#e3e9f8;
-  --ok:#1f7a4d; --ok-bg:#dff2e8; --warn:#9a6300; --warn-bg:#fbefd5; --bad:#b3261e; --bad-bg:#fbe3e1;
+  --ok:#1f7a4d; --ok-bg:#dff2e8; --warn:#7a4b00; --warn-bg:#fbefd5; --bad:#b3261e; --bad-bg:#fbe3e1;
   --f-display:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
   --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -334,7 +343,7 @@ const fmt = iso => { const d = new Date(iso + "T00:00:00"); return isNaN(d) ? is
 const pill = st => `<span class="pill st-${cls(st)}">${esc(st)}</span>`;
 
 const M = D.meta;
-$("#stamp").innerHTML = `Updated ${esc(window.TRACKER_META && window.TRACKER_META.asof || M.asof)}<br><a class="linkbtn" href="#" id="signout">Sign out</a>`;
+$("#stamp").innerHTML = `Updated ${esc(window.TRACKER_META && window.TRACKER_META.asof || M.asof)}<br><button class="linkbtn" id="themebtn" type="button"></button> · <a class="linkbtn" href="#" id="signout">Sign out</a>`; setTheme(getTheme());
 
 /* ---------- Overview ---------- */
 (function(){
@@ -551,7 +560,7 @@ function renderResidents(){
     <select id="rs" aria-label="Show"><option value="contact">With contact</option><option value="">All bungalows</option><option value="in">In group</option><option value="invite">Not in group yet</option><option value="none">No contact yet</option></select>
     <span class="count" id="rcnt"></span>
   </div>
-  <div class="tbl"><table><thead><tr><th>Bungalow</th><th>Residents</th><th>Phone</th><th>Email</th><th>Lives in</th><th>Group</th><th></th></tr></thead><tbody id="rbody"></tbody></table></div>
+  <div class="tbl"><table><thead><tr><th>Bungalow</th><th>Residents</th><th>Phone</th><th>Email</th><th>Lives in</th><th>Group</th><th><span class="sr">Details</span></th></tr></thead><tbody id="rbody"></tbody></table></div>
   <div class="block"><h3>Contacts without a bungalow number</h3>
     <div class="tbl"><table><tbody>${UNASSIGNED.map(u=>`<tr><td style="width:26%"><b>${esc(u.src)}</b><span class="sm">${esc(u.note)}</span></td><td>${esc(u.who)}</td></tr>`).join("")}</tbody></table></div>
     <p class="note">If you know which bungalow any of these belong to, add them to that bungalow or tell an admin.</p></div>`;
@@ -574,7 +583,7 @@ function fillResidents(){
   $("#rbody").innerHTML = list.map(r=>{const g=gstat(r); return `<tr>
     <td class="d">${esc(bLabel(r))}</td>
     <td>${r.names?`<b>${esc(r.names)}</b>`:'<span class="muted">—</span>'}${r.occ?`<span class="sm">${esc(r.occ)}</span>`:""}</td>
-    <td class="mono">${esc(r.phones).replace(/;\s*/g,"<br>")||'<span class="muted">—</span>'}</td>
+    <td class="mono">${phoneLinks(r.phones)||'<span class="muted">—</span>'}</td>
     <td class="mono" style="word-break:break-all">${esc(r.emails).replace(/;\s*|\s\/\s/g,"<br>")||'<span class="muted">—</span>'}</td>
     <td>${esc(r.lives)||'<span class="muted">—</span>'}</td>
     <td><span class="gp k-${g}">${GS[g]}</span></td>
@@ -690,5 +699,38 @@ start();
     finally{ busy = false; send.disabled = false; box.focus(); log.scrollTop = log.scrollHeight; }
   }
 })();
+</script>
+
+<style>
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ph{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-bottom:4px}
+.ph a.tel{white-space:nowrap;color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--muted)}
+.ph a.wa{font:600 11px var(--f-body);color:var(--ok);background:var(--ok-bg);border-radius:99px;padding:3px 9px;text-decoration:none;white-space:nowrap}
+.ph a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.ph .lbl{color:var(--muted);font-size:12px}
+@media (max-width:640px){ .ph a.wa{padding:6px 12px} .ph a.tel{padding:4px 0} }
+</style>
+<script>
+function phoneLinks(raw){
+  if(!raw||!String(raw).trim()) return "";
+  const e=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  return String(raw).split(/;\s*/).filter(Boolean).map(part=>{
+    const m=part.match(/(\+?\d[\d\s().-]{5,}\d)(.*)/);
+    if(!m) return `<div class="ph">${e(part)}</div>`;
+    let d=m[1].replace(/\D/g,"");
+    if(!m[1].trim().startsWith("+") && d.length===10) d="91"+d;
+    const rest=m[2].trim();
+    return `<div class="ph"><a class="tel" href="tel:+${d}" aria-label="Call ${e(m[1].trim())}">${e(m[1].trim())}</a>${rest?`<span class="lbl">${e(rest)}</span>`:""}<a class="wa" href="https://wa.me/${d}" target="_blank" rel="noopener" aria-label="WhatsApp ${e(m[1].trim())}">WhatsApp</a></div>`;
+  }).join("");
+}
+function getTheme(){ try{ return localStorage.getItem("ssb-theme")||"auto"; }catch(_){ return "auto"; } }
+function setTheme(t){
+  if(t==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",t);
+  try{ localStorage.setItem("ssb-theme",t); }catch(_){}
+  const b=document.getElementById("themebtn");
+  if(b){ b.textContent = t==="auto"?"Theme: auto":t==="dark"?"Theme: dark":"Theme: light"; b.setAttribute("aria-label","Colour theme: "+t+". Click to change."); }
+}
+setTheme(getTheme());
+document.addEventListener("click",e=>{ if(e.target&&e.target.id==="themebtn"){ const t=getTheme(); setTheme(t==="auto"?"dark":t==="dark"?"light":"auto"); }});
 </script>
 </body></html>

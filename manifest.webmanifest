@@ -1,0 +1,15 @@
+{
+  "name": "SSB Bungalow Owners Tracker",
+  "short_name": "SSB Owners",
+  "description": "Siddha Skyward bungalow owners: residents, issues, decisions and contacts.",
+  "start_url": "/ssb-owners-tracker/",
+  "scope": "/ssb-owners-tracker/",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#2446a6",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
